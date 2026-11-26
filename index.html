@@ -3,62 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f5fbf">
+<meta name="theme-color" content="#A8D8F0">
 <title>활동지원 캘린더</title>
 <style>
-  :root { --bg:#f3f5f9; --card:#fff; --ink:#1c2430; --sub:#6b7585; --line:#e1e5ec; --accent:#1f5fbf; --red:#d23b3b; --orange:#b86200; --orange-bg:#fff1df; }
+  /* 디자인: 청춘 애니 감성 — 맑은 하늘과 노을 파스텔 */
+  @font-face { font-family:'M PLUS Rounded 1c'; font-weight:700; src:url(mplus-rounded-700.woff2) format('woff2'); }
+  :root {
+    --sky:#A8D8F0; --pink:#F7C6D9; --sunset:#FFB88C;
+    --ink:#3A3A5A; --sub:#55556F; --line:#3a3a5a26;
+    --accent:#1B5E8C; --red:#B02A5E; --orange:#8F4400; --orange-bg:#FFE6D4;
+    --card:rgba(255,255,255,0.6); --solid:rgba(255,255,255,0.86);
+    --shadow:0 6px 20px #3a3a5a24;
+    --round:'M PLUS Rounded 1c', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
-  header { position:sticky; top:0; z-index:2; background:var(--accent); color:#fff; padding:10px 10px; display:flex; align-items:center; gap:6px; }
-  header h1 { font-size:17px; margin:0; flex:1; text-align:center; }
-  header button { background:transparent; color:#fff; border:0; font-size:20px; min-width:40px; min-height:40px; }
-  main { padding:10px; max-width:640px; margin:0 auto 30px; }
-  .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; box-shadow:0 1px 3px #0001; }
+  body { margin:0; background:var(--sky); color:var(--ink); font:15px/1.45 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
+  body::before { content:''; position:fixed; inset:0; z-index:-2; background:var(--sky) url(bg_sky.png) center / cover no-repeat; }
+  header { position:sticky; top:0; z-index:2; margin:8px 10px 0; background:var(--solid); border-radius:22px; box-shadow:var(--shadow); padding:6px 8px; display:flex; align-items:center; gap:6px; }
+  header h1 { font-family:var(--round); font-weight:700; font-size:18px; margin:0; flex:1; text-align:center; letter-spacing:.02em; }
+  header button { background:linear-gradient(135deg,var(--sky),var(--pink)); color:var(--ink); border:0; border-radius:50%; font-size:20px; width:40px; height:40px; transition:transform .18s cubic-bezier(.3,1.6,.5,1); }
+  main { position:relative; padding:10px; max-width:640px; margin:0 auto 30px; }
+  .card { background:var(--card); border-radius:22px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow); }
   .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
   .stats small { display:block; color:var(--sub); font-size:12px; }
-  .stats b { font-size:18px; }
+  .stats b { font-family:var(--round); font-size:19px; }
   .neg { color:var(--red); }
-  .bar { height:7px; background:var(--line); border-radius:4px; margin:10px 0 0; overflow:hidden; }
-  .bar i { display:block; height:100%; background:var(--accent); }
+  .bar { height:9px; background:#ffffffb3; border-radius:6px; margin:10px 0 0; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,var(--sky),var(--pink),var(--sunset)); }
   select, input, button { font:inherit; color:inherit; }
-  select, input[type=text], input[type=number], input[type=date], input[type=time] { border:1px solid var(--line); border-radius:8px; padding:7px; background:#fff; min-width:0; width:100%; }
+  select, input[type=text], input[type=number], input[type=date], input[type=time] { border:1px solid var(--line); border-radius:12px; padding:7px 9px; background:#fff; min-width:0; width:100%; }
+  select:focus, input:focus { outline:2px solid var(--sky); outline-offset:1px; }
   .row { display:flex; align-items:center; gap:8px; margin:8px 0; }
   .row > label { flex:1; }
   .row > select, .row > input { width:140px; }
-  .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; padding:5px; }
-  .dow { text-align:center; font-size:12px; color:var(--sub); padding:3px 0; }
+  .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; padding:8px; }
+  .dow { text-align:center; font-size:12px; font-weight:700; color:var(--sub); padding:3px 0; }
   .sun { color:var(--red); } .sat { color:var(--accent); }
-  .cell { border:1px solid var(--line); border-radius:7px; background:#fff; min-height:70px; padding:3px 1px; text-align:center; display:flex; flex-direction:column; gap:1px; overflow:hidden; }
+  .cell { border:1px solid #ffffffcc; border-radius:12px; background:var(--solid); min-height:70px; padding:3px 1px; text-align:center; display:flex; flex-direction:column; gap:1px; overflow:hidden; transition:transform .18s cubic-bezier(.3,1.6,.5,1); }
   .cell.prem { background:var(--orange-bg); }
-  .cell.today { border:2px solid var(--accent); }
+  .cell.today { border:2px solid var(--accent); box-shadow:0 0 0 3px #a8d8f0b3; }
   .cell.bad { border:2px solid var(--red); }
-  .cell .n { font-size:13px; font-weight:700; }
+  .cell .n { font-family:var(--round); font-size:14px; font-weight:700; }
   .cell .h { font-size:10px; line-height:1.2; color:var(--orange); word-break:keep-all; overflow-wrap:anywhere; }
-  .cell .u { font-size:13px; font-weight:700; color:var(--accent); }
+  .cell .u { font-family:var(--round); font-size:13px; font-weight:700; color:var(--accent); }
   .cell.bad .u { color:var(--red); }
   .cell .r { font-size:10px; color:var(--sub); }
   table { width:100%; border-collapse:collapse; font-size:13px; }
   th, td { padding:6px 2px; border-bottom:1px solid var(--line); text-align:right; }
   th:first-child, td:first-child { text-align:left; }
-  .btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 12px; }
-  .btn.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn { border:0; background:linear-gradient(135deg,var(--sky),var(--pink)); border-radius:16px; padding:10px 12px; font-weight:700; box-shadow:0 3px 8px #3a3a5a1f; transition:transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .18s; }
+  .btn.main { background:linear-gradient(135deg,var(--pink),var(--sunset)); }
+  .btn:disabled { opacity:.5; }
+  .btn:not(:disabled):hover, .btn:not(:disabled):active, header button:hover, header button:active, .cell:hover, .cell:active { transform:translateY(-3px); }
+  .btn:not(:disabled):hover, .btn:not(:disabled):active { box-shadow:0 7px 14px #3a3a5a2e; }
   .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .btns .btn { flex:1; }
-  dialog { border:0; border-radius:16px 16px 0 0; padding:14px; width:100%; max-width:640px; max-height:92vh; margin:auto auto 0; color:var(--ink); }
-  dialog::backdrop { background:#0007; }
-  dialog h2 { margin:0 0 8px; font-size:17px; }
+  dialog { border:0; border-radius:26px 26px 0 0; padding:16px; width:100%; max-width:640px; max-height:92vh; margin:auto auto 0; color:var(--ink); background:linear-gradient(180deg,#f3fafe,#fff6f9); box-shadow:0 -8px 30px #3a3a5a33; }
+  dialog::backdrop { background:#3a3a5a80; }
+  dialog h2 { font-family:var(--round); margin:0 0 8px; font-size:18px; }
   .seg { display:grid; grid-template-columns:22px 1fr 12px 1fr; align-items:center; gap:6px; margin:8px 0; }
   .warn { color:var(--red); margin:6px 0; font-size:13px; }
   .muted { color:var(--sub); font-size:12px; }
-  fieldset { border:1px solid var(--line); border-radius:10px; margin:10px 0; padding:8px; }
+  main > .muted { background:var(--card); border-radius:20px; padding:8px 14px; margin:0 0 12px; box-shadow:var(--shadow); }
+  fieldset { border:1px solid var(--line); border-radius:20px; margin:10px 0; padding:10px; background:#ffffff99; }
+  legend { font-weight:700; padding:0 6px; }
   .week { display:grid; grid-template-columns:54px repeat(2,minmax(0,1fr)); gap:4px; align-items:center; font-size:12px; margin:0 0 12px; }
   .week input { padding:6px 2px !important; font-size:13px; }
   .week .note { grid-column:2 / -1; }
   .week b { font-size:14px; }
   .hol { display:grid; grid-template-columns:150px 1fr 40px; gap:6px; margin:5px 0; }
+  .hol .btn { padding:6px 0; }
+  /* 벚꽃잎: 카드 뒤에서 천천히 떨어진다 (8장) */
+  .petals { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+  .petals i { position:absolute; top:-24px; width:13px; height:10px; background:linear-gradient(135deg,#fff,var(--pink)); border-radius:80% 0 80% 0; opacity:.85; animation:fall linear infinite; }
+  .petals i:nth-child(1) { left:6%;  animation-duration:19s; animation-delay:-2s; }
+  .petals i:nth-child(2) { left:19%; animation-duration:24s; animation-delay:-11s; width:10px; height:8px; }
+  .petals i:nth-child(3) { left:33%; animation-duration:21s; animation-delay:-6s; }
+  .petals i:nth-child(4) { left:47%; animation-duration:27s; animation-delay:-17s; width:15px; height:11px; }
+  .petals i:nth-child(5) { left:59%; animation-duration:22s; animation-delay:-9s; width:10px; height:8px; }
+  .petals i:nth-child(6) { left:72%; animation-duration:26s; animation-delay:-14s; }
+  .petals i:nth-child(7) { left:84%; animation-duration:20s; animation-delay:-4s; width:15px; height:11px; }
+  .petals i:nth-child(8) { left:94%; animation-duration:25s; animation-delay:-20s; }
+  @keyframes fall {
+    0%   { transform:translate(0,0) rotate(0deg); }
+    50%  { transform:translate(-28px,52vh) rotate(160deg); }
+    100% { transform:translate(18px,106vh) rotate(330deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .petals { display:none; } .btn, .cell, header button { transition:none; } }
 </style>
 </head>
 <body>
+<div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <header>
   <button id="prev" aria-label="이전 달">‹</button>
   <h1 id="title"></h1>
@@ -72,7 +107,7 @@
     <div class="stats" id="stats"></div>
   </section>
   <section class="card cal" id="cal"></section>
-  <p class="muted">날짜 칸: 파란 숫자 = 실사용, 회색 = 추천 · 주황 칸 = 할증일 · 빨간 테두리 = 확인 필요</p>
+  <p class="muted">날짜 칸: 파란 숫자 = 실사용, 회색 = 추천 · 살구색 칸 = 할증일 · 진분홍 테두리 = 확인 필요</p>
   <section class="card" id="scen"></section>
 </main>
 

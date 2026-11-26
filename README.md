@@ -19,6 +19,8 @@
 | `index.html` | 화면 |
 | `calc.js` | 시간 계산 |
 | `seed.js` | 초기 데이터 (비어 있음) |
+| `bg_sky.png` | 배경 그림 |
+| `mplus-rounded-700.woff2` | 제목 글꼴 M PLUS Rounded 1c (SIL Open Font License) |
 | `android/` | APK 빌드 파일 |
 
 ## 직접 빌드하기

@@ -1,8 +1,8 @@
 #!/bin/sh
 # APK 만들기 (Git Bash에서 실행): sh build.sh
-# 화면(index.html, calc.js, seed.js)을 고친 뒤 업데이트할 때는 VERSION 숫자를 올린다.
+# 화면(index.html, calc.js, seed.js, bg_sky.png)을 고친 뒤 업데이트할 때는 VERSION 숫자를 올린다.
 set -e
-VERSION=2
+VERSION=3
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 B="$HOME/android-build"
@@ -26,7 +26,7 @@ rm -rf "$W"
 mkdir -p "$W/res/drawable" "$W/assets" "$W/classes" "$W/dex"
 cp "$SRC/icon.xml" "$W/res/drawable/"
 cp "$SRC/AndroidManifest.xml" "$SRC/MainActivity.java" "$W/"
-cp "$SRC/../index.html" "$SRC/../calc.js" "$SRC/../seed.js" "$W/assets/"
+cp "$SRC/../index.html" "$SRC/../calc.js" "$SRC/../seed.js" "$SRC/../bg_sky.png" "$SRC/../mplus-rounded-700.woff2" "$W/assets/"
 cd "$W"
 
 "$TOOLS/aapt2.exe" compile --dir res -o res.zip
