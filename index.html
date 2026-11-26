@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>활동지원 캘린더</title>
+<style>
+  :root { --bg:#f3f5f9; --card:#fff; --ink:#1c2430; --sub:#6b7585; --line:#e1e5ec; --accent:#1f5fbf; --red:#d23b3b; --orange:#b86200; --orange-bg:#fff1df; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
+  header { position:sticky; top:0; z-index:2; background:var(--accent); color:#fff; padding:10px 10px; display:flex; align-items:center; gap:6px; }
+  header h1 { font-size:17px; margin:0; flex:1; text-align:center; }
+  header button { background:transparent; color:#fff; border:0; font-size:20px; min-width:40px; min-height:40px; }
+  main { padding:10px; max-width:640px; margin:0 auto 30px; }
+  .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; box-shadow:0 1px 3px #0001; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
+  .stats small { display:block; color:var(--sub); font-size:12px; }
+  .stats b { font-size:18px; }
+  .neg { color:var(--red); }
+  .bar { height:7px; background:var(--line); border-radius:4px; margin:10px 0 0; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  select, input, button { font:inherit; color:inherit; }
+  select, input[type=text], input[type=number], input[type=date], input[type=time] { border:1px solid var(--line); border-radius:8px; padding:7px; background:#fff; min-width:0; width:100%; }
+  .row { display:flex; align-items:center; gap:8px; margin:8px 0; }
+  .row > label { flex:1; }
+  .row > select, .row > input { width:140px; }
+  .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; padding:5px; }
+  .dow { text-align:center; font-size:12px; color:var(--sub); padding:3px 0; }
+  .sun { color:var(--red); } .sat { color:var(--accent); }
+  .cell { border:1px solid var(--line); border-radius:7px; background:#fff; min-height:70px; padding:3px 1px; text-align:center; display:flex; flex-direction:column; gap:1px; overflow:hidden; }
+  .cell.prem { background:var(--orange-bg); }
+  .cell.today { border:2px solid var(--accent); }
+  .cell.bad { border:2px solid var(--red); }
+  .cell .n { font-size:13px; font-weight:700; }
+  .cell .h { font-size:10px; line-height:1.2; color:var(--orange); word-break:keep-all; overflow-wrap:anywhere; }
+  .cell .u { font-size:13px; font-weight:700; color:var(--accent); }
+  .cell.bad .u { color:var(--red); }
+  .cell .r { font-size:10px; color:var(--sub); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:6px 2px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 12px; }
+  .btn.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btns .btn { flex:1; }
+  dialog { border:0; border-radius:16px 16px 0 0; padding:14px; width:100%; max-width:640px; max-height:92vh; margin:auto auto 0; color:var(--ink); }
+  dialog::backdrop { background:#0007; }
+  dialog h2 { margin:0 0 8px; font-size:17px; }
+  .seg { display:grid; grid-template-columns:22px 1fr 12px 1fr; align-items:center; gap:6px; margin:8px 0; }
+  .warn { color:var(--red); margin:6px 0; font-size:13px; }
+  .muted { color:var(--sub); font-size:12px; }
+  fieldset { border:1px solid var(--line); border-radius:10px; margin:10px 0; padding:8px; }
+  .week { display:grid; grid-template-columns:54px repeat(2,minmax(0,1fr)); gap:4px; align-items:center; font-size:12px; margin:0 0 12px; }
+  .week input { padding:6px 2px !important; font-size:13px; }
+  .week .note { grid-column:2 / -1; }
+  .week b { font-size:14px; }
+  .hol { display:grid; grid-template-columns:150px 1fr 40px; gap:6px; margin:5px 0; }
+</style>
+</head>
+<body>
+<header>
+  <button id="prev" aria-label="이전 달">‹</button>
+  <h1 id="title"></h1>
+  <button id="next" aria-label="다음 달">›</button>
+  <button id="gear" aria-label="설정">⚙</button>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="margin-top:0"><label>월 배정시간(h)</label><input id="budget" type="number" min="0" step="0.5" inputmode="decimal" list="budgets"></div>
+    <datalist id="budgets"><option value="240"><option value="210"><option value="180"><option value="150"><option value="120"></datalist>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="card cal" id="cal"></section>
+  <p class="muted">날짜 칸: 파란 숫자 = 실사용, 회색 = 추천 · 주황 칸 = 할증일 · 빨간 테두리 = 확인 필요</p>
+  <section class="card" id="scen"></section>
+</main>
+
+<dialog id="dayDlg"></dialog>
+<dialog id="setDlg"></dialog>
+
+<script src="calc.js"></script>
+<script src="seed.js"></script>
+<script>
+'use strict';
+const STORE = 'support-calendar-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const fmt = n => String(Math.round(n * 100) / 100);
+const hm = m => m == null ? '' : `${Calc.pad(Math.floor(m / 60))}:${Calc.pad(m % 60)}`;
+const toMin = v => v ? Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5)) : null;
+const clone = o => JSON.parse(JSON.stringify(o));
+const emptySegs = () => [[null, null], [null, null], [null, null]];
+
+const blank = () => ({ settings: Calc.defaultSettings(), holidays: [], budgets: {}, entries: {} });
+const valid = d => d && d.settings && Array.isArray(d.settings.week) && d.settings.week.length === 7 && Array.isArray(d.holidays) && d.budgets && d.entries;
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE));
+    if (valid(d)) return d;
+  } catch (e) { /* 저장값이 없거나 읽을 수 없음 */ }
+  return valid(window.SEED) ? clone(window.SEED) : blank();
+}
+let data = load();
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(data)); }
+  catch (e) { alert('저장하지 못했습니다. 설정에서 백업해 주세요.'); }
+}
+
+const now = new Date();
+let year = now.getFullYear(), month = now.getMonth() + 1;
+let clipboard = null, result = null;
+
+function budgetFor(y, m) {
+  const k = Calc.monthKey(y, m);
+  return k in data.budgets ? data.budgets[k] : 240;
+}
+
+function render() {
+  result = Calc.monthResult(year, month, budgetFor(year, month), data.settings, data.holidays, data.entries);
+  const r = result;
+  $('title').textContent = `${year}년 ${month}월 ${data.settings.name}`;
+  $('budget').value = r.budget;
+  const stat = (label, value, neg) => `<div><small>${label}</small><b class="${neg ? 'neg' : ''}">${value}</b></div>`;
+  $('stats').innerHTML =
+    stat('실사용', fmt(r.used) + 'h') + stat('할증 반영 차감', fmt(r.usedCost) + 'h') + stat('잔여', fmt(r.remain) + 'h', r.remain < -1e-9) +
+    stat('사용률', fmt(Math.round(r.rate * 1000) / 10) + '%', r.rate > 1 + 1e-9) + stat('추천 이용', fmt(r.rec) + 'h') + stat('추천 시 잔여', fmt(r.recRemain) + 'h', r.recRemain < -1e-9) +
+    `<div style="grid-column:1/-1"><div class="bar"><i style="width:${Math.min(100, r.rate * 100)}%"></i></div></div>`;
+
+  let html = Calc.DOW.map((d, i) => `<div class="dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
+  html += '<div></div>'.repeat(r.days[0].dow);
+  const today = Calc.dateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  for (const x of r.days) {
+    const cls = ['cell', x.ratio > 1 && 'prem', x.key === today && 'today', x.problems.length && 'bad'].filter(Boolean).join(' ');
+    const color = x.holiday || x.dow === 0 ? 'sun' : x.dow === 6 ? 'sat' : '';
+    html += `<button class="${cls}" data-day="${x.day}"><span class="n ${color}">${x.day}</span>` +
+      `<span class="h">${x.holiday ? esc(x.holiday) : x.ratio > 1 ? '할증' : '&nbsp;'}</span>` +
+      `<span class="u">${x.used ? fmt(x.used) + 'h' : '&nbsp;'}</span><span class="r">추천 ${fmt(x.rec)}</span></button>`;
+  }
+  $('cal').innerHTML = html;
+
+  $('scen').innerHTML = '<b>시나리오 비교</b><table><tr><th></th><th>평일</th><th>주말·공휴일</th><th>총 이용</th><th>차감</th><th>잔여</th></tr>' +
+    r.scenarios.map(s => `<tr><td>${s.name}</td><td>${fmt(s.normal)}</td><td>${fmt(s.premium)}</td><td>${fmt(s.hours)}</td><td>${fmt(s.cost)}</td><td class="${s.remain < -1e-9 ? 'neg' : ''}">${fmt(s.remain)}</td></tr>`).join('') + '</table>';
+}
+
+/* ---------- 하루 입력 ---------- */
+function timeOptions(value) {
+  const list = [];
+  for (let m = 360; m <= 1320; m += 15) list.push(m);
+  if (value != null && !list.includes(value)) list.push(value);
+  list.sort((a, b) => a - b);
+  return '<option value="">–</option>' + list.map(m => `<option value="${m}" ${m === value ? 'selected' : ''}>${hm(m)}</option>`).join('');
+}
+
+function openDay(day) {
+  const info = result.days[day - 1];
+  const dlg = $('dayDlg');
+  const saved = data.entries[info.key];
+  let segs = saved ? clone(saved) : emptySegs();
+
+  function draw() {
+    dlg.innerHTML = `<h2>${month}월 ${day}일 (${Calc.DOW[info.dow]}) ${info.holiday ? esc(info.holiday) : ''}</h2>
+      <div class="muted">이용 가능 ${fmt(info.avail)}h · 추천 ${fmt(info.rec)}h · 차감 ×${info.ratio}</div>` +
+      segs.map(([s, e], i) => `<div class="seg"><b>${'①②③'[i]}</b><select data-i="${i}" data-j="0" aria-label="시작">${timeOptions(s)}</select><span>~</span><select data-i="${i}" data-j="1" aria-label="종료">${timeOptions(e)}</select></div>`).join('') +
+      `<div id="sum"></div>
+      <div class="btns"><button class="btn" data-act="copy">복사</button><button class="btn" data-act="paste" ${clipboard ? '' : 'disabled'}>붙여넣기</button><button class="btn" data-act="clear">지우기</button></div>
+      <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn main" data-act="ok">저장</button></div>`;
+    update();
+  }
+  function update() {
+    const used = Calc.usedHours(segs);
+    $('sum').innerHTML = `<p><b>실사용 ${fmt(used)}h</b> · 차감 ${fmt(Calc.cost(used, info.ratio, data.settings))}h</p>` +
+      Calc.segmentProblems(segs, info.avail, data.settings).map(p => `<div class="warn">⚠ ${p}</div>`).join('');
+  }
+  dlg.onchange = ev => {
+    const { i, j } = ev.target.dataset;
+    if (i == null) return;
+    segs[i][j] = ev.target.value === '' ? null : Number(ev.target.value);
+    update();
+  };
+  dlg.onclick = ev => {
+    const act = ev.target.dataset.act;
+    if (!act) return;
+    if (act === 'copy') { clipboard = clone(segs); draw(); }
+    else if (act === 'paste') { segs = clone(clipboard); draw(); }
+    else if (act === 'clear') { segs = emptySegs(); draw(); }
+    else {
+      if (act === 'ok') {
+        if (segs.some(([s, e]) => s != null || e != null)) data.entries[info.key] = segs;
+        else delete data.entries[info.key];
+        save(); render();
+      }
+      dlg.close();
+    }
+  };
+  draw();
+  dlg.showModal();
+}
+
+/* ---------- 설정 ---------- */
+function openSettings() {
+  const dlg = $('setDlg');
+  let s = clone(data.settings), hols = clone(data.holidays);
+  const num = (k, label, step) => `<div class="row"><label>${label}</label><input type="number" step="${step}" min="0" inputmode="decimal" data-k="${k}" value="${s[k]}"></div>`;
+  const time = (k, label) => `<div class="row"><label>${label}</label><input type="time" data-k="${k}" value="${hm(s[k])}"></div>`;
+  const check = (k, label) => `<div class="row"><label>${label}</label><input type="checkbox" data-k="${k}" ${s[k] ? 'checked' : ''}></div>`;
+
+  function draw() {
+    dlg.innerHTML = `<h2>설정</h2>
+      <div class="row"><label>이용자 명</label><input type="text" data-k="name" value="${esc(s.name)}"></div>
+      ${num('ratio', '일요일·공휴일 할증 배율', 0.1)}${num('premiumCap', '할증 적용 최대시간(h/일)', 0.5)}${num('max', '일 최대 이용시간(h)', 0.5)}${num('unit', '추천 배분 단위(h)', 0.25)}
+      ${check('satPremium', '토요일 할증 적용')}${check('useBreak', '휴게시간 반영')}${time('holStart', '공휴일 이용 시작')}${time('holEnd', '공휴일 이용 종료')}
+      <fieldset><legend>요일별 시간 (시작 ~ 종료)</legend>
+      ${[1,2,3,4,5,6,0].map(i => {
+        const t = (k, label) => `<input type="time" data-w="${i}" data-k="${k}" aria-label="${Calc.DOW[i]} ${label}" value="${hm(s.week[i][k])}">`;
+        return `<div class="week"><b>${Calc.DOW[i]}요일</b><span></span><span></span><span>이용</span>${t('start', '이용 시작')}${t('end', '이용 종료')}<span>개인일정</span>${t('exStart', '개인일정 시작')}${t('exEnd', '개인일정 종료')}<span>내용</span><input type="text" class="note" data-w="${i}" data-k="note" value="${esc(s.week[i].note || '')}"></div>`;
+      }).join('')}
+      </fieldset>
+      <fieldset><legend>공휴일·휴무일 (할증 적용)</legend>
+      ${hols.map((h, i) => `<div class="hol"><input type="date" data-h="${i}" data-k="date" value="${esc(h.date)}"><input type="text" data-h="${i}" data-k="name" value="${esc(h.name)}" placeholder="명칭"><button class="btn" data-del="${i}" aria-label="삭제">✕</button></div>`).join('')}
+      <button class="btn" data-act="add">+ 날짜 추가</button></fieldset>
+      <div class="btns"><button class="btn" data-act="cancel">취소</button><button class="btn main" data-act="ok">저장</button></div>
+      <fieldset><legend>백업 / 복원</legend>
+      <div class="btns" style="margin-top:0"><button class="btn" data-act="export">백업 파일 저장</button><button class="btn" data-act="import">백업 불러오기</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden></fieldset>`;
+  }
+  dlg.onchange = ev => {
+    const el = ev.target, { k, w, h } = el.dataset;
+    if (el.id === 'file') { importFile(el.files[0]); return; }
+    if (!k) return;
+    if (h != null) hols[h][k] = el.value;
+    else if (w != null) s.week[w][k] = k === 'note' ? el.value : toMin(el.value);
+    else if (el.type === 'checkbox') s[k] = el.checked;
+    else if (el.type === 'time') s[k] = toMin(el.value);
+    else if (el.type === 'number') s[k] = Number(el.value);
+    else s[k] = el.value;
+  };
+  dlg.onclick = ev => {
+    const { act, del } = ev.target.dataset;
+    if (del != null) { hols.splice(Number(del), 1); draw(); }
+    else if (act === 'add') { hols.push({ date: Calc.dateKey(year, month, 1), name: '휴무' }); draw(); }
+    else if (act === 'cancel') dlg.close();
+    else if (act === 'ok') {
+      if (!(s.ratio >= 1 && s.unit > 0 && s.max > 0) || s.holStart == null || s.holEnd == null || s.week.some(d => d.start == null || d.end == null)) {
+        alert('배율은 1 이상, 배분 단위와 최대시간은 0보다 커야 하고, 이용 시작/종료 시각은 비울 수 없습니다.'); return;
+      }
+      data.settings = s;
+      data.holidays = hols.filter(h => h.date).sort((a, b) => a.date.localeCompare(b.date));
+      save(); render(); dlg.close();
+    }
+    else if (act === 'export') exportFile();
+    else if (act === 'import') $('file').click();
+  };
+  draw();
+  dlg.showModal();
+}
+
+function exportFile() {
+  const fileName = `활동지원캘린더_백업_${Calc.dateKey(now.getFullYear(), now.getMonth() + 1, now.getDate())}.json`;
+  if (window.Android) { window.Android.saveBackup(fileName, JSON.stringify(data)); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importFile(file) {
+  if (!file) return;
+  let d = null;
+  try { d = JSON.parse(await file.text()); } catch (e) { /* 아래에서 안내 */ }
+  if (!valid(d)) { alert('이 앱의 백업 파일이 아닙니다.'); return; }
+  if (!confirm('현재 데이터를 백업 파일 내용으로 바꿀까요?')) return;
+  data = d; save(); render(); $('setDlg').close();
+}
+
+/* ---------- 이벤트 ---------- */
+function move(step) {
+  const d = new Date(year, month - 1 + step, 1);
+  year = d.getFullYear(); month = d.getMonth() + 1; render();
+}
+$('prev').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+$('gear').onclick = openSettings;
+$('budget').onchange = ev => {
+  const v = Number(ev.target.value);
+  if (ev.target.value !== '' && v >= 0) { data.budgets[Calc.monthKey(year, month)] = v; save(); }
+  render();
+};
+$('cal').onclick = ev => {
+  const cell = ev.target.closest('[data-day]');
+  if (cell) openDay(Number(cell.dataset.day));
+};
+
+// 화면 확인용: 주소 뒤에 #2026-12 또는 #2026-12-5
+const m = location.hash.match(/^#(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/);
+if (m) { year = Number(m[1]); month = Number(m[2]); }
+render();
+if (m && m[3]) openDay(Number(m[3]));
+</script>
+</body>
+</html>
